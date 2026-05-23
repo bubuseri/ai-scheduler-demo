@@ -1,0 +1,177 @@
+<svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1628"/>
+      <stop offset="100%" style="stop-color:#0f1e38"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00c9a7"/>
+      <stop offset="100%" style="stop-color:#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="warnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#d97706"/>
+      <stop offset="100%" style="stop-color:#b45309"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.4"/>
+    </filter>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#00c9a7"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrowGray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="560" fill="url(#bgGrad)" rx="16"/>
+
+  <!-- Title -->
+  <text x="450" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#e2e8f0">AI Scheduler Demo — Tech Stack</text>
+  <rect x="170" y="50" width="560" height="2" rx="1" fill="url(#accentGrad)" opacity="0.6"/>
+
+  <!-- ===== LAYER LABELS ===== -->
+  <text x="32" y="140" font-size="11" font-weight="600" fill="#64748b" transform="rotate(-90,32,140)">CLIENT</text>
+  <text x="32" y="285" font-size="11" font-weight="600" fill="#64748b" transform="rotate(-90,32,285)">SERVER</text>
+  <text x="32" y="430" font-size="11" font-weight="600" fill="#64748b" transform="rotate(-90,32,430)">EXTERNAL</text>
+
+  <!-- Separator lines -->
+  <line x1="60" y1="210" x2="840" y2="210" stroke="#1e3a5f" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="60" y1="370" x2="840" y2="370" stroke="#1e3a5f" stroke-width="1" stroke-dasharray="6,4"/>
+
+  <!-- ===== CLIENT LAYER ===== -->
+  <!-- PWA Box -->
+  <rect x="80" y="80" width="740" height="110" rx="14" fill="#0f1e38" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="450" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#3b82f6" letter-spacing="2">PWA FRONTEND</text>
+
+  <!-- Tech chips in client layer -->
+  <!-- HTML5 -->
+  <rect x="106" y="112" width="100" height="58" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="156" y="135" text-anchor="middle" font-size="22">📄</text>
+  <text x="156" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">HTML5</text>
+  <text x="156" y="165" text-anchor="middle" font-size="10" fill="#64748b">Single-file PWA</text>
+
+  <!-- Vanilla JS -->
+  <rect x="220" y="112" width="100" height="58" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="270" y="135" text-anchor="middle" font-size="22">⚡</text>
+  <text x="270" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">Vanilla JS</text>
+  <text x="270" y="165" text-anchor="middle" font-size="10" fill="#64748b">No framework</text>
+
+  <!-- SSE Client -->
+  <rect x="334" y="112" width="110" height="58" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="389" y="135" text-anchor="middle" font-size="22">📡</text>
+  <text x="389" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">SSE Client</text>
+  <text x="389" y="165" text-anchor="middle" font-size="10" fill="#64748b">Streaming UI</text>
+
+  <!-- PWA Installable -->
+  <rect x="458" y="112" width="110" height="58" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="513" y="135" text-anchor="middle" font-size="22">📱</text>
+  <text x="513" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">Installable</text>
+  <text x="513" y="165" text-anchor="middle" font-size="10" fill="#64748b">iOS / Android</text>
+
+  <!-- JWT Auth -->
+  <rect x="582" y="112" width="100" height="58" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="632" y="135" text-anchor="middle" font-size="22">🔐</text>
+  <text x="632" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">PIN + JWT</text>
+  <text x="632" y="165" text-anchor="middle" font-size="10" fill="#64748b">Auth (demo)</text>
+
+  <!-- CSV Export -->
+  <rect x="696" y="112" width="100" height="58" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="746" y="135" text-anchor="middle" font-size="22">📥</text>
+  <text x="746" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">CSV Export</text>
+  <text x="746" y="165" text-anchor="middle" font-size="10" fill="#64748b">UTF-8 BOM</text>
+
+  <!-- ===== ARROWS CLIENT → SERVER ===== -->
+  <line x1="450" y1="192" x2="450" y2="228" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <rect x="350" y="196" width="200" height="20" rx="6" fill="#0a1628" opacity="0.9"/>
+  <text x="450" y="210" text-anchor="middle" font-size="10" fill="#3b82f6">HTTP/SSE · LAN only (192.168.x.x:3000)</text>
+
+  <!-- ===== SERVER LAYER ===== -->
+  <rect x="80" y="230" width="740" height="120" rx="14" fill="#0f1e38" stroke="#00c9a7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="450" y="252" text-anchor="middle" font-size="11" font-weight="700" fill="#00c9a7" letter-spacing="2">LOCAL RELAY SERVER</text>
+
+  <!-- Node.js -->
+  <rect x="106" y="262" width="100" height="72" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="156" y="288" text-anchor="middle" font-size="22">🟢</text>
+  <text x="156" y="308" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">Node.js</text>
+  <text x="156" y="320" text-anchor="middle" font-size="10" fill="#64748b">v18+</text>
+  <text x="156" y="330" text-anchor="middle" font-size="10" fill="#64748b">Express</text>
+
+  <!-- TypeScript -->
+  <rect x="220" y="262" width="100" height="72" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="270" y="288" text-anchor="middle" font-size="22">🔷</text>
+  <text x="270" y="308" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">TypeScript</text>
+  <text x="270" y="320" text-anchor="middle" font-size="10" fill="#64748b">v5.x</text>
+  <text x="270" y="330" text-anchor="middle" font-size="10" fill="#64748b">ts-node-dev</text>
+
+  <!-- PII Filter -->
+  <rect x="334" y="262" width="110" height="72" rx="10" fill="#162240" stroke="#00c9a7" stroke-width="1.5"/>
+  <text x="389" y="288" text-anchor="middle" font-size="22">🛡️</text>
+  <text x="389" y="308" text-anchor="middle" font-size="12" font-weight="700" fill="#00c9a7">PII Filter</text>
+  <text x="389" y="320" text-anchor="middle" font-size="10" fill="#64748b">Strip before</text>
+  <text x="389" y="330" text-anchor="middle" font-size="10" fill="#64748b">AI call</text>
+
+  <!-- SQLite -->
+  <rect x="458" y="262" width="110" height="72" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="513" y="288" text-anchor="middle" font-size="22">🗄️</text>
+  <text x="513" y="308" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">SQLite</text>
+  <text x="513" y="320" text-anchor="middle" font-size="10" fill="#64748b">Local file</text>
+  <text x="513" y="330" text-anchor="middle" font-size="10" fill="#64748b">node:sqlite</text>
+
+  <!-- SSE Stream -->
+  <rect x="582" y="262" width="100" height="72" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="632" y="288" text-anchor="middle" font-size="22">⚡</text>
+  <text x="632" y="308" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">SSE Stream</text>
+  <text x="632" y="320" text-anchor="middle" font-size="10" fill="#64748b">Real-time</text>
+  <text x="632" y="330" text-anchor="middle" font-size="10" fill="#64748b">token output</text>
+
+  <!-- dotenv -->
+  <rect x="696" y="262" width="100" height="72" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="746" y="288" text-anchor="middle" font-size="22">🔑</text>
+  <text x="746" y="308" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">dotenv</text>
+  <text x="746" y="320" text-anchor="middle" font-size="10" fill="#64748b">API key</text>
+  <text x="746" y="330" text-anchor="middle" font-size="10" fill="#64748b">server-side only</text>
+
+  <!-- ===== ARROWS SERVER → EXTERNAL ===== -->
+  <line x1="450" y1="352" x2="450" y2="388" stroke="#d97706" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <rect x="310" y="356" width="280" height="20" rx="6" fill="#0a1628" opacity="0.9"/>
+  <text x="450" y="370" text-anchor="middle" font-size="10" fill="#d97706">HTTPS · Anonymized context only · api.anthropic.com</text>
+
+  <!-- ===== EXTERNAL LAYER ===== -->
+  <rect x="80" y="390" width="740" height="100" rx="14" fill="#0f1e38" stroke="#d97706" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="450" y="412" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706" letter-spacing="2">EXTERNAL SERVICE</text>
+
+  <!-- Anthropic -->
+  <rect x="240" y="422" width="160" height="58" rx="10" fill="#162240" stroke="#d97706" stroke-width="1.5"/>
+  <text x="320" y="448" text-anchor="middle" font-size="22">🧠</text>
+  <text x="320" y="466" text-anchor="middle" font-size="13" font-weight="700" fill="#e2e8f0">Anthropic Claude</text>
+  <text x="320" y="478" text-anchor="middle" font-size="10" fill="#64748b">claude-haiku-4-5</text>
+
+  <!-- Internet required badge -->
+  <rect x="460" y="422" width="200" height="58" rx="10" fill="#162240" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="560" y="445" text-anchor="middle" font-size="11" fill="#64748b">⚠️  Internet required</text>
+  <text x="560" y="461" text-anchor="middle" font-size="10" fill="#64748b">Only for AI chat calls.</text>
+  <text x="560" y="473" text-anchor="middle" font-size="10" fill="#64748b">All other features work offline.</text>
+
+  <!-- ===== BOTTOM LEGEND ===== -->
+  <rect x="80" y="506" width="740" height="36" rx="8" fill="#0f1e38" stroke="#1e3a5f" stroke-width="1"/>
+
+  <rect x="104" y="519" width="14" height="3" rx="1" fill="#3b82f6"/>
+  <text x="124" y="528" font-size="10" fill="#64748b">Client ↔ Server (LAN)</text>
+
+  <rect x="254" y="519" width="14" height="3" rx="1" fill="#d97706"/>
+  <text x="274" y="528" font-size="10" fill="#64748b">Server → Claude (HTTPS)</text>
+
+  <rect x="434" y="519" width="14" height="3" rx="1" fill="#00c9a7"/>
+  <text x="454" y="528" font-size="10" fill="#64748b">PII Filter (data never leaves machine)</text>
+
+  <rect x="664" y="514" width="10" height="10" rx="2" fill="#162240" stroke="#00c9a7" stroke-width="1.5"/>
+  <text x="680" y="528" font-size="10" fill="#64748b">Privacy-critical</text>
+
+</svg>

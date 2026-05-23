@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Scheduler Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0a1628;
+  --bg-card: #0f1e38;
+  --bg-light: #162240;
+  --accent: #00c9a7;
+  --accent-soft: #00c9a720;
+  --blue: #3b82f6;
+  --blue-soft: #3b82f620;
+  --warn: #f59e0b;
+  --warn-soft: #f59e0b20;
+  --danger: #ef4444;
+  --text: #e2e8f0;
+  --text-muted: #64748b;
+  --border: #1e3a5f;
+}
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+button { font-family: 'Inter', system-ui, sans-serif; }
+input { font-family: 'Inter', system-ui, sans-serif; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+@keyframes slideIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:none} }
+
+#home { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 20px; animation:fadeUp 0.6s ease; }
+.home-icon { font-size:70px; margin-bottom:20px; animation:pulse 3s infinite; }
+.home-tag { color:var(--accent); font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.home-title { font-size:30px; font-weight:800; line-height:1.3; text-align:center; margin-bottom:10px; }
+.home-desc { color:var(--text-muted); font-size:14px; line-height:1.8; text-align:center; margin-bottom:48px; }
+.home-btn { width:280px; padding:18px 24px; border:none; border-radius:16px; font-size:16px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:12px; transition:transform 0.15s, box-shadow 0.15s; }
+.home-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px #0006; }
+.btn-staff { background:linear-gradient(135deg,#3b82f6,#1d4ed8); color:white; }
+.btn-patient { background:linear-gradient(135deg,#00c9a7,#00a38a); color:#0a1628; }
+
+.header { padding:16px 20px; background:var(--bg-card); border-bottom:1px solid var(--border); flex-shrink:0; }
+.header-row { display:flex; align-items:center; gap:10px; }
+.avatar { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.back-btn { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:22px; padding:4px; line-height:1; }
+.badge { padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+
+.stats-row { display:flex; gap:8px; margin-top:12px; }
+.stat-box { flex:1; padding:10px 8px; background:var(--bg-light); border-radius:12px; border:1px solid var(--border); text-align:center; }
+.stat-num { font-size:24px; font-weight:800; }
+.stat-label { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+.filter-row { display:flex; gap:8px; padding:12px 16px; overflow-x:auto; flex-shrink:0; }
+.filter-btn { padding:6px 16px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--text-muted); font-size:13px; cursor:pointer; white-space:nowrap; transition:all 0.2s; }
+.filter-btn.active { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+
+.patient-list { padding:0 16px 16px; display:flex; flex-direction:column; gap:12px; }
+.patient-card { padding:16px; background:var(--bg-card); border-radius:16px; border:1px solid var(--border); cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden; animation:slideIn 0.3s ease; }
+.patient-card:hover { border-color:var(--blue); transform:translateY(-1px); }
+.patient-card.alert { border-color:#f59e0b60; }
+.alert-badge { position:absolute; top:0; right:0; background:var(--warn); color:#0a1628; font-size:10px; font-weight:700; padding:3px 10px; border-radius:0 16px 0 10px; }
+.card-top { display:flex; align-items:center; gap:12px; }
+.card-info { flex:1; }
+.card-name { font-size:16px; font-weight:700; }
+.card-sub { color:var(--text-muted); font-size:12px; margin-top:2px; }
+.card-row { display:flex; align-items:center; gap:6px; }
+.progress-bar-wrap { margin-top:12px; display:flex; gap:10px; align-items:center; }
+.progress-bar-track { flex:1; height:5px; background:var(--bg-light); border-radius:3px; overflow:hidden; }
+.progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--blue),var(--accent)); border-radius:3px; }
+.arrow { color:var(--accent); font-size:20px; }
+
+.tabs { display:flex; background:var(--bg-card); border-bottom:1px solid var(--border); flex-shrink:0; }
+.tab-btn { flex:1; padding:12px 8px; background:none; border:none; border-bottom:2px solid transparent; color:var(--text-muted); font-size:13px; cursor:pointer; transition:all 0.2s; text-align:center; }
+.tab-btn.active { border-bottom-color:var(--accent); color:var(--accent); }
+.tab-icon { font-size:18px; display:block; }
+
+.msg-wrap { display:flex; }
+.msg-wrap.user { justify-content:flex-end; }
+.msg-wrap.assistant { justify-content:flex-start; }
+.msg-avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--blue)); display:flex; align-items:center; justify-content:center; font-size:16px; margin-right:8px; flex-shrink:0; align-self:flex-end; }
+.msg-bubble { max-width:75%; padding:10px 14px; font-size:14px; line-height:1.6; }
+.msg-bubble.user { background:linear-gradient(135deg,var(--blue),#2563eb); border-radius:18px 18px 4px 18px; color:white; }
+.msg-bubble.assistant { background:var(--bg-light); border-radius:18px 18px 18px 4px; border:1px solid var(--border); color:var(--text); }
+.typing { color:var(--text-muted); font-size:13px; }
+.cursor { animation:blink 1s infinite; color:var(--accent); }
+.chat-input-row { padding:12px 16px; border-top:1px solid var(--border); display:flex; gap:8px; flex-shrink:0; }
+.chat-input { flex:1; background:var(--bg-light); border:1px solid var(--border); border-radius:24px; padding:10px 16px; color:var(--text); font-size:14px; outline:none; }
+.chat-input::placeholder { color:var(--text-muted); }
+.send-btn { width:42px; height:42px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; transition:all 0.2s; }
+.send-btn.active { background:linear-gradient(135deg,var(--accent),var(--blue)); }
+.send-btn.inactive { background:var(--bg-light); cursor:default; }
+
+.rehab-list { padding:16px; display:flex; flex-direction:column; gap:12px; }
+.rehab-progress-wrap { margin-bottom:4px; }
+.rehab-progress-label { color:var(--accent); font-size:13px; font-weight:600; margin-bottom:8px; }
+.rehab-track { height:6px; background:var(--bg-light); border-radius:3px; overflow:hidden; }
+.rehab-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--blue)); border-radius:3px; transition:width 0.5s; }
+.exercise-card { padding:16px; background:var(--bg-card); border-radius:12px; border:1px solid var(--border); transition:all 0.3s; display:flex; align-items:flex-start; gap:12px; }
+.exercise-card.done { background:var(--accent-soft); border-color:#00c9a760; }
+.ex-icon { font-size:28px; }
+.ex-info { flex:1; }
+.ex-name { font-size:15px; font-weight:600; }
+.ex-name.done { color:var(--accent); }
+.ex-desc { color:var(--text-muted); font-size:13px; margin-top:4px; }
+.ex-tags { display:flex; gap:8px; margin-top:8px; }
+.ex-tag { padding:2px 8px; background:var(--bg-light); border-radius:10px; color:var(--text-muted); font-size:11px; }
+.check-btn { width:36px; height:36px; border-radius:50%; border:2px solid var(--border); background:transparent; color:var(--text-muted); cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s; }
+.check-btn.done { background:var(--accent); border-color:var(--accent); color:#0a1628; }
+
+.vitals-list { padding:16px; display:flex; flex-direction:column; gap:12px; }
+.vital-card { padding:16px; background:var(--bg-card); border-radius:12px; border:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+.vital-icon { font-size:28px; }
+.vital-label { color:var(--text-muted); font-size:12px; }
+.vital-value { font-size:22px; font-weight:700; }
+.vital-status { padding:4px 10px; border-radius:12px; background:var(--accent-soft); color:var(--accent); font-size:12px; margin-left:auto; }
+.memo-card { padding:16px; background:var(--bg-card); border-radius:12px; border:1px solid var(--border); }
+.memo-label { color:var(--text-muted); font-size:12px; margin-bottom:8px; }
+.memo-text { color:var(--text); font-size:14px; line-height:1.8; }
+
+.home-nav-btn {
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+.home-nav-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+.add-btn { padding:8px 16px; background:linear-gradient(135deg,var(--accent),#00a38a); color:#0a1628; border:none; border-radius:20px; font-size:13px; font-weight:700; cursor:pointer; transition:transform 0.15s; }
+.add-btn:hover { transform:translateY(-1px); }
+
+.modal-overlay { position:fixed; inset:0; background:#0009; display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
+.modal { background:var(--bg-card); border:1px solid var(--border); border-radius:20px; padding:24px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; }
+.modal-title { font-size:18px; font-weight:800; margin-bottom:20px; }
+.form-group { margin-bottom:16px; }
+.form-label { display:block; font-size:12px; color:var(--text-muted); font-weight:600; margin-bottom:6px; }
+.form-label span { color:var(--danger); }
+.form-input { width:100%; background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:10px 14px; color:var(--text); font-size:14px; font-family:inherit; outline:none; }
+.form-input:focus { border-color:var(--accent); }
+.form-row { display:flex; gap:12px; }
+.form-row .form-group { flex:1; }
+.modal-footer { display:flex; gap:10px; margin-top:20px; }
+.modal-footer button { flex:1; padding:12px; border-radius:12px; border:none; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
+.btn-cancel { background:var(--bg-light); color:var(--text-muted); border:1px solid var(--border) !important; }
+.btn-submit { background:linear-gradient(135deg,var(--accent),var(--blue)); color:white; }
+
+@media (min-width: 768px) {
+  #staff, #patient-view { max-width: 900px; }
+  .patient-list { display:grid; grid-template-columns:1fr 1fr; }
+}
+
+.pin-modal-overlay { position:fixed; inset:0; background:#000c; display:flex; align-items:center; justify-content:center; z-index:2000; padding:16px; }
+.pin-modal { background:var(--bg-card); border:1px solid var(--border); border-radius:20px; padding:28px 24px; width:100%; max-width:320px; }
+.pin-modal-title { font-size:18px; font-weight:800; text-align:center; margin-bottom:8px; }
+.pin-modal-sub { color:var(--text-muted); font-size:13px; text-align:center; margin-bottom:24px; }
+.pin-dots { display:flex; justify-content:center; gap:16px; margin-bottom:16px; }
+.pin-dot { width:18px; height:18px; border-radius:50%; border:2px solid var(--border); background:transparent; transition:all 0.15s; }
+.pin-dot.filled { background:var(--blue); border-color:var(--blue); }
+.pin-keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.pin-key { height:56px; border:1px solid var(--border); border-radius:12px; background:var(--bg-light); color:var(--text); font-size:20px; font-weight:700; cursor:pointer; transition:background 0.15s, transform 0.1s; font-family:inherit; }
+.pin-key:hover { background:var(--accent-soft); border-color:var(--accent); }
+.pin-key:active { transform:scale(0.95); }
+.pin-key.confirm { background:linear-gradient(135deg,var(--accent),var(--blue)); color:white; border:none; font-size:15px; }
+.pin-key.delete { font-size:18px; }
+.pin-error { color:var(--danger); font-size:13px; text-align:center; min-height:20px; margin-bottom:12px; }
+.pin-modal-cancel { width:100%; padding:10px; background:transparent; border:none; color:var(--text-muted); font-size:13px; cursor:pointer; margin-top:8px; font-family:inherit; }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div id="home">
+  <div class="home-icon">🤖</div>
+  <div class="home-tag">AI Scheduler</div>
+  <h1 class="home-title">AI-Assisted Scheduling<br>& Task Management</h1>
+  <p class="home-desc">AI-powered productivity assistant<br>for task scheduling and tracking</p>
+  <button class="home-btn btn-staff" onclick="showPinModal()">
+    <span style="font-size:22px">👤</span> Sign In as Staff
+  </button>
+  <button id="patient-demo-btn" class="home-btn btn-patient" onclick="showPatientDemo()">
+    <span style="font-size:22px">🙋</span> Enter as User (Demo)
+  </button>
+</div>
+
+<!-- STAFF DASHBOARD -->
+<div id="staff" style="display:none;max-width:480px;margin:0 auto;height:100vh;flex-direction:column;">
+  <div class="header">
+    <div class="header-row">
+      <div>
+        <div style="color:var(--accent);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase">AI Scheduler</div>
+        <div style="font-size:20px;font-weight:800;margin-top:2px">Staff Dashboard</div>
+      </div>
+      <button id="ai-toggle-btn" onclick="toggleStaffAI()" style="margin-left:auto;padding:8px 14px;background:var(--bg-light);border:1px solid var(--border);border-radius:20px;color:var(--text);font-size:13px;cursor:pointer;font-weight:600">
+        🤖 Ask AI
+      </button>
+      <button class="home-nav-btn" onclick="showHome()" title="Back to Home">🏠</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="stat-total" style="color:var(--blue)">-</div><div class="stat-label">Total Users</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-alert" style="color:var(--warn)">-</div><div class="stat-label">Needs Review</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--accent)">-</div><div class="stat-label">Today's Completions</div></div>
+    </div>
+    <div style="margin-top:8px;display:flex;justify-content:flex-end;gap:8px;align-items:center;">
+      <button onclick="exportAllCSV()" style="padding:5px 12px;background:transparent;border:1px solid var(--border);border-radius:16px;color:var(--text-muted);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📥 Export CSV</button>
+      <button onclick="showChangePinModal()" style="padding:5px 12px;background:transparent;border:1px solid var(--border);border-radius:16px;color:var(--text-muted);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">🔑 Change PIN</button>
+    </div>
+    <div id="device-assignment-bar" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+      <button onclick="unassignDevice()" style="padding:7px 16px;background:var(--bg-light);border:1px solid var(--border);border-radius:20px;color:var(--danger);font-size:13px;cursor:pointer;font-weight:600">🔓 Unassign Device</button>
+    </div>
+  </div>
+
+  <!-- Staff AI Chat -->
+  <div id="staff-ai-panel" style="display:none;flex:1;overflow:hidden;flex-direction:column;">
+    <div id="staff-chat-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="staff-chat-input" placeholder="Ask about users, schedules, or tasks..." onkeydown="if(event.key==='Enter')sendStaffChat()">
+      <button class="send-btn active" id="staff-send-btn" onclick="sendStaffChat()">➤</button>
+    </div>
+  </div>
+
+  <!-- Patient List -->
+  <div id="patient-list-area" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;">
+    <div class="filter-row" style="align-items:center;">
+      <button class="filter-btn active" onclick="setFilter(this,'All')">All</button>
+      <button class="filter-btn" onclick="setFilter(this,'Review')">Needs Review</button>
+      <button class="filter-btn" onclick="setFilter(this,'Active')">Active</button>
+      <button class="filter-btn" onclick="setFilter(this,'Good')">Good</button>
+      <button class="add-btn" style="margin-left:auto;white-space:nowrap;" onclick="openRegisterModal()">＋ New User</button>
+    </div>
+    <div class="patient-list" id="patient-list"></div>
+  </div>
+</div>
+
+<!-- PIN ENTRY MODAL -->
+<div id="pin-modal" class="pin-modal-overlay" style="display:none;">
+  <div class="pin-modal">
+    <div class="pin-modal-title">🔐 Staff Authentication</div>
+    <div class="pin-modal-sub">Enter your 4-digit PIN</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+    <div class="pin-keypad">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key delete" onclick="pinBackspace()">⌫</button>
+      <button class="pin-key" onclick="pinKey('0')">0</button>
+      <button class="pin-key confirm" onclick="pinConfirm()">✓</button>
+    </div>
+    <button class="pin-modal-cancel" onclick="closePinModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- PIN CHANGE MODAL -->
+<div id="change-pin-modal" class="pin-modal-overlay" style="display:none;">
+  <div class="pin-modal">
+    <div class="pin-modal-title" id="change-pin-title">Enter current PIN</div>
+    <div class="pin-modal-sub">Change your PIN code</div>
+    <div class="pin-dots" id="change-pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="pin-error" id="change-pin-error"></div>
+    <div class="pin-keypad">
+      <button class="pin-key" onclick="changePinKey('1')">1</button>
+      <button class="pin-key" onclick="changePinKey('2')">2</button>
+      <button class="pin-key" onclick="changePinKey('3')">3</button>
+      <button class="pin-key" onclick="changePinKey('4')">4</button>
+      <button class="pin-key" onclick="changePinKey('5')">5</button>
+      <button class="pin-key" onclick="changePinKey('6')">6</button>
+      <button class="pin-key" onclick="changePinKey('7')">7</button>
+      <button class="pin-key" onclick="changePinKey('8')">8</button>
+      <button class="pin-key" onclick="changePinKey('9')">9</button>
+      <button class="pin-key delete" onclick="changePinBackspace()">⌫</button>
+      <button class="pin-key" onclick="changePinKey('0')">0</button>
+      <button class="pin-key confirm" onclick="changePinNext()">✓</button>
+    </div>
+    <button class="pin-modal-cancel" onclick="closeChangePinModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div id="register-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeRegisterModal()">
+  <div class="modal">
+    <div class="modal-title">Register New User</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Name <span>*</span></label>
+        <input class="form-input" id="reg-name" type="text" placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select class="form-input" id="reg-gender">
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date of Birth <span>*</span></label>
+        <input class="form-input" id="reg-dob" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Age</label>
+        <input class="form-input" id="reg-age" type="number" min="0" max="150" placeholder="70">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Workspace ID <span>*</span></label>
+        <input class="form-input" id="reg-workspace" type="text" placeholder="WS-A">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Join Date <span>*</span></label>
+        <input class="form-input" id="reg-joined" type="date">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category <span>*</span></label>
+      <input class="form-input" id="reg-category" type="text" placeholder="Schedule Optimization">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <input class="form-input" id="reg-notes" type="text" placeholder="Any additional notes">
+    </div>
+    <div id="reg-error" style="color:var(--danger);font-size:13px;margin-top:8px;display:none;"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeRegisterModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitRegister()">Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT VIEW -->
+<div id="patient-view" style="display:none;max-width:480px;margin:0 auto;height:100vh;flex-direction:column;">
+  <div class="header">
+    <div class="header-row">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="avatar" id="patient-avatar" style="background:linear-gradient(135deg,#00c9a730,#3b82f630);border:2px solid #00c9a740">👤</div>
+      <div>
+        <div id="patient-name-title" style="font-size:16px;font-weight:700"></div>
+        <div id="patient-sub-title" style="color:var(--text-muted);font-size:12px"></div>
+      </div>
+      <div class="badge" id="patient-status-badge" style="margin-left:auto"></div>
+      <button id="assign-device-btn" onclick="assignDevicePatient()" style="display:none;padding:6px 12px;background:var(--bg-light);border:1px solid var(--border);border-radius:20px;color:var(--text);font-size:12px;cursor:pointer;font-weight:600;white-space:nowrap">📱 Assign to this device</button>
+      <button class="home-nav-btn" onclick="showHome()" title="Back to Home">🏠</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setTab(this,'chat')"><span class="tab-icon">💬</span>AI Chat</button>
+    <button class="tab-btn" onclick="setTab(this,'rehab')"><span class="tab-icon">🏃</span>Tasks</button>
+    <button class="tab-btn" onclick="setTab(this,'vitals')"><span class="tab-icon">📋</span>Records</button>
+  </div>
+
+  <!-- Chat Tab -->
+  <div id="tab-chat" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+    <div id="patient-chat-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="patient-chat-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendPatientChat()">
+      <button class="send-btn inactive" id="patient-send-btn" onclick="sendPatientChat()">➤</button>
+    </div>
+  </div>
+
+  <!-- Rehab Tab -->
+  <div id="tab-rehab" style="display:none;flex:1;overflow-y:auto;">
+    <div class="rehab-list">
+      <div class="rehab-progress-wrap">
+        <div class="rehab-progress-label" id="rehab-label">Today's Tasks (0/5 done)</div>
+        <div class="rehab-track"><div class="rehab-fill" id="rehab-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div id="exercise-list" style="padding:0 16px 16px;display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+
+  <!-- Vitals Tab -->
+  <div id="tab-vitals" style="display:none;flex:1;overflow-y:auto;">
+    <div style="padding:16px;display:flex;flex-direction:column;gap:16px;">
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;">
+        <div style="font-size:15px;font-weight:700;margin-bottom:14px;">Record Entry</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Value A</label>
+            <input class="form-input" id="vital-a" type="number" step="0.1" min="34" max="42" placeholder="0.0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Value B</label>
+            <input class="form-input" id="vital-d" type="number" min="30" max="220" placeholder="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Value C</label>
+            <input class="form-input" id="vital-b" type="number" min="50" max="250" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Value D</label>
+            <input class="form-input" id="vital-c" type="number" min="30" max="150" placeholder="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">メモ</label>
+          <input class="form-input" id="vital-memo" type="text" placeholder="Optional note">
+        </div>
+        <div class="modal-footer" style="margin-top:12px;">
+          <button class="btn-submit" onclick="submitVitals()">Save Record</button>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:14px;font-weight:700;color:var(--text-muted);">Recent Records (last 5)</div>
+          <button onclick="exportPatientCSV()" style="padding:5px 12px;background:transparent;border:1px solid var(--border);border-radius:16px;color:var(--text-muted);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📥 Export CSV</button>
+        </div>
+        <div id="vitals-records-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+let users = [];
+
+const EXERCISES = [
+  { id:0, name:"Ankle Exercises", desc:"Move your ankles up and down slowly", duration:"5分", diff:"Easy", icon:"🧘" },
+  { id:1, name:"Focus Session", desc:"Deep work session — no distractions", duration:"3分", diff:"Easy", icon:"🎯" },
+  { id:2, name:"Mindful Break", desc:"Take a structured break to reset focus", duration:"5分", diff:"Easy", icon:"☕" },
+  { id:3, name:"Progress Review", desc:"Review your tasks and update progress", duration:"3分", diff:"Medium", icon:"📊" },
+  { id:4, name:"Planning Session", desc:"Plan tomorrow's schedule", duration:"5分", diff:"Medium", icon:"📅" },
+];
+
+let currentUser = null;
+let currentView = "home";
+
+// ─── PIN Authentication ───────────────────────────────────────
+let _pinBuf = "";
+
+function _setPinDots(containerId, len) {
+  document.getElementById(containerId).querySelectorAll(".pin-dot").forEach((d, i) => {
+    d.classList.toggle("filled", i < len);
+  });
+}
+
+function showPinModal() {
+  _pinBuf = "";
+  _setPinDots("pin-dots", 0);
+  document.getElementById("pin-error").textContent = "";
+  document.getElementById("pin-modal").style.display = "flex";
+}
+
+function closePinModal() {
+  document.getElementById("pin-modal").style.display = "none";
+  _pinBuf = "";
+}
+
+function pinKey(digit) {
+  if (_pinBuf.length >= 4) return;
+  _pinBuf += digit;
+  _setPinDots("pin-dots", _pinBuf.length);
+  if (_pinBuf.length === 4) setTimeout(pinConfirm, 150);
+}
+
+function pinBackspace() {
+  _pinBuf = _pinBuf.slice(0, -1);
+  _setPinDots("pin-dots", _pinBuf.length);
+}
+
+function pinConfirm() {
+  if (_pinBuf.length === 0) return;
+  const stored = localStorage.getItem("staffPin") || "1234";
+  if (_pinBuf === stored) {
+    closePinModal();
+    showStaff();
+  } else {
+    document.getElementById("pin-error").textContent = "Incorrect PIN";
+    _pinBuf = "";
+    _setPinDots("pin-dots", 0);
+  }
+}
+
+// ─── PIN Change ───────────────────────────────────────────────
+let _cpStep = 0;
+let _cpBufs = ["", "", ""];
+const _cpTitles = ["Enter current PIN", "New PIN (4 digits)", "Confirm new PIN"];
+
+function showChangePinModal() {
+  _cpStep = 0;
+  _cpBufs = ["", "", ""];
+  _renderCpStep();
+  document.getElementById("change-pin-modal").style.display = "flex";
+}
+
+function closeChangePinModal() {
+  document.getElementById("change-pin-modal").style.display = "none";
+}
+
+function _renderCpStep() {
+  document.getElementById("change-pin-title").textContent = _cpTitles[_cpStep];
+  document.getElementById("change-pin-error").textContent = "";
+  _setPinDots("change-pin-dots", 0);
+  _cpBufs[_cpStep] = "";
+}
+
+function changePinKey(digit) {
+  if (_cpBufs[_cpStep].length >= 4) return;
+  _cpBufs[_cpStep] += digit;
+  _setPinDots("change-pin-dots", _cpBufs[_cpStep].length);
+  if (_cpBufs[_cpStep].length === 4) setTimeout(changePinNext, 150);
+}
+
+function changePinBackspace() {
+  _cpBufs[_cpStep] = _cpBufs[_cpStep].slice(0, -1);
+  _setPinDots("change-pin-dots", _cpBufs[_cpStep].length);
+}
+
+function changePinNext() {
+  if (_cpBufs[_cpStep].length === 0) return;
+  if (_cpStep === 0) {
+    const stored = localStorage.getItem("staffPin") || "1234";
+    if (_cpBufs[0] !== stored) {
+      document.getElementById("change-pin-error").textContent = "Current PIN is incorrect";
+      _cpBufs[0] = "";
+      _setPinDots("change-pin-dots", 0);
+      return;
+    }
+    _cpStep = 1;
+    _renderCpStep();
+  } else if (_cpStep === 1) {
+    _cpStep = 2;
+    _renderCpStep();
+  } else {
+    if (_cpBufs[2] !== _cpBufs[1]) {
+      document.getElementById("change-pin-error").textContent = "PINs do not match";
+      _cpBufs[2] = "";
+      _setPinDots("change-pin-dots", 0);
+      return;
+    }
+    localStorage.setItem("staffPin", _cpBufs[1]);
+    closeChangePinModal();
+  }
+}
+// ─────────────────────────────────────────────────────────────
+let completedExercises = new Set();
+let staffAIOpen = false;
+let staffChatHistory = [];
+let patientChatHistory = [];
+let currentFilter = "All";
+
+// 認証状態（ログインフローで authState.token を設定する）
+// TODO: ログイン画面実装後に POST /api/auth/login レスポンスの token を格納する
+const authState = { token: null };
+
+function getToken() {
+  return authState.token;
+}
+
+function statusColor(s) {
+  if (s === "Review") return "#f59e0b";
+  if (s === "Good") return "#00c9a7";
+  return "#3b82f6";
+}
+
+function showHome() {
+  document.getElementById("home").style.display = "flex";
+  document.getElementById("staff").style.display = "none";
+  document.getElementById("patient-view").style.display = "none";
+  currentView = "home";
+}
+
+async function showStaff() {
+  document.getElementById("home").style.display = "none";
+  const el = document.getElementById("staff");
+  el.style.display = "flex";
+  currentView = "staff";
+  document.getElementById("device-assignment-bar").style.display =
+    localStorage.getItem("deviceUserId") ? "block" : "none";
+  staffChatHistory = [];
+  await loadPatients();
+  initStaffChat();
+}
+
+async function showPatientDemo() {
+  if (users.length === 0) await loadPatients();
+  const deviceUserId = localStorage.getItem("deviceUserId");
+  if (deviceUserId) {
+    showPatient(deviceUserId, false);
+  } else if (users.length > 0) {
+    showPatient(patients[0].id, false);
+  }
+}
+
+function showPatient(userId, fromStaff = false) {
+  const p = users.find(pt => pt.id === userId);
+  if (!p) return;
+  currentUser = { ...p, _fromStaff: fromStaff };
+  if (!fromStaff) document.getElementById("home").style.display = "none";
+  else document.getElementById("staff").style.display = "none";
+
+  const pv = document.getElementById("patient-view");
+  pv.style.display = "flex";
+  currentView = "patient";
+
+  document.getElementById("patient-name-title").textContent = p.display_name;
+  document.getElementById("patient-sub-title").textContent = p.workspace_id + " · " + p.category;
+  const badge = document.getElementById("patient-status-badge");
+  badge.textContent = p.status;
+  badge.style.background = statusColor(p.status) + "20";
+  badge.style.border = "1px solid " + statusColor(p.status) + "40";
+  badge.style.color = statusColor(p.status);
+
+  const assignBtn = document.getElementById("assign-device-btn");
+  if (fromStaff) {
+    assignBtn.style.display = "";
+    const storedId = localStorage.getItem("deviceUserId");
+    if (storedId === String(userId)) {
+      assignBtn.textContent = "設定済み ✓";
+      assignBtn.style.background = "var(--accent)";
+      assignBtn.style.color = "#0a1628";
+      assignBtn.style.borderColor = "var(--accent)";
+    } else {
+      assignBtn.textContent = "📱 Assign to this device";
+      assignBtn.style.background = "var(--bg-light)";
+      assignBtn.style.color = "var(--text)";
+      assignBtn.style.borderColor = "var(--border)";
+    }
+  } else {
+    assignBtn.style.display = "none";
+  }
+
+  patientChatHistory = [];
+  completedExercises = new Set();
+  setTab(document.querySelector('#patient-view .tab-btn'), 'chat');
+  initPatientChat();
+  renderExercises();
+}
+
+function goBack() {
+  document.getElementById("patient-view").style.display = "none";
+  if (currentUser && currentUser._fromStaff) {
+    document.getElementById("staff").style.display = "flex";
+    currentView = "staff";
+  } else {
+    document.getElementById("home").style.display = "flex";
+    currentView = "home";
+  }
+}
+
+function setFilter(btn, filter) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentFilter = filter;
+  renderPatientList();
+}
+
+async function loadPatients() {
+  try {
+    const resp = await fetch(`${API_BASE}/api/users`);
+    if (!resp.ok) throw new Error("取得失敗");
+    patients = await resp.json();
+  } catch {
+    patients = [];
+  }
+  renderPatientList();
+  updateStats();
+}
+
+function updateStats() {
+  const alertCount = users.filter(p => p.status === "Review").length;
+  document.getElementById("stat-total").textContent = users.length;
+  document.getElementById("stat-alert").textContent = alertCount;
+}
+
+function renderPatientList() {
+  const list = document.getElementById("patient-list");
+  if (users.length === 0) {
+    list.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:40px 16px;font-size:14px;">Userデータがありません</div>`;
+    return;
+  }
+  const valid = users.filter(p => p.id);
+  const filtered = currentFilter === "全員" ? valid : valid.filter(p => p.status === currentFilter);
+  const mobility = p => Number(p.rehab_progress) || 0;
+  const isAlert = p => p.status === "Review";
+  list.innerHTML = filtered.map(p => `
+    <div class="patient-card${isAlert(p)?' alert':''}" onclick="showPatient('${p.id}',true)">
+      ${isAlert(p) ? '<div class="alert-badge">⚠ 注意</div>' : ''}
+      <div class="card-top">
+        <div class="avatar" style="background:${statusColor(p.status)}20;border:2px solid ${statusColor(p.status)}60">👤</div>
+        <div class="card-info">
+          <div class="card-row">
+            <span class="card-name">${escHtml(p.display_name)}</span>
+            <span style="color:var(--text-muted);font-size:12px;margin-left:4px">${p.age}歳</span>
+            <span class="badge" style="margin-left:auto;background:${statusColor(p.status)}20;color:${statusColor(p.status)};border:1px solid ${statusColor(p.status)}40">${p.status}</span>
+          </div>
+          <div class="card-sub">${escHtml(p.workspace_id)} · ${escHtml(p.category)}</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="color:var(--text-muted);font-size:11px">回復度</span>
+            <span style="font-size:11px;font-weight:600">${mobility(p)}%</span>
+          </div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${mobility(p)}%"></div></div>
+        </div>
+        <span class="arrow">›</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openRegisterModal() {
+  document.getElementById("register-modal").style.display = "flex";
+  document.getElementById("reg-name").value = "";
+  document.getElementById("reg-gender").value = "男性";
+  document.getElementById("reg-dob").value = "";
+  document.getElementById("reg-age").value = "";
+  document.getElementById("reg-workspace").value = "";
+  document.getElementById("reg-joined").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("reg-category").value = "";
+  document.getElementById("reg-notes").value = "";
+  const errEl = document.getElementById("reg-error");
+  errEl.style.display = "none";
+  errEl.textContent = "";
+}
+
+function closeRegisterModal() {
+  document.getElementById("register-modal").style.display = "none";
+}
+
+async function submitRegister() {
+  const display_name = document.getElementById("reg-name").value.trim();
+  const gender = document.getElementById("reg-gender").value;
+  const date_of_birth = document.getElementById("reg-dob").value;
+  const age = parseInt(document.getElementById("reg-age").value, 10) || 0;
+  const workspace_id = document.getElementById("reg-workspace").value.trim();
+  const joined_date = document.getElementById("reg-joined").value;
+  const diagnosis = document.getElementById("reg-category").value.trim();
+  const notes = document.getElementById("reg-notes").value.trim();
+
+  const errEl = document.getElementById("reg-error");
+  if (!display_name || !date_of_birth || !workspace_id || !joined_date || !diagnosis) {
+    errEl.textContent = "Name, date of birth, workspace ID, join date, and category are required";
+    errEl.style.display = "block";
+    return;
+  }
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ display_name, gender, date_of_birth, age, workspace_id, joined_date, category: diagnosis, notes: notes || undefined }),
+    });
+    if (!resp.ok) {
+      const e = await resp.json().catch(() => ({}));
+      errEl.textContent = e.error || "登録に失敗しました";
+      errEl.style.display = "block";
+      return;
+    }
+    closeRegisterModal();
+    await loadPatients();
+  } catch {
+    errEl.textContent = "通信エラーが発生しました";
+    errEl.style.display = "block";
+  }
+}
+
+function setTab(btn, tab) {
+  document.querySelectorAll("#patient-view .tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  ["chat","rehab","vitals"].forEach(t => {
+    const el = document.getElementById("tab-"+t);
+    if (t === tab) el.style.display = (t === "chat") ? "flex" : "block";
+    else el.style.display = "none";
+  });
+  if (tab === "vitals") loadDailyRecords();
+  if (tab === "rehab" && currentUser) loadTodayTraining(currentUser.id);
+}
+
+async function loadTodayTraining(userId) {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const resp = await fetch(`${API_BASE}/api/users/${userId}/tasks?date=${today}`, {
+      headers: getToken() ? { Authorization: `Bearer ${getToken()}` } : {}
+    });
+    if (!resp.ok) return;
+    const logs = await resp.json();
+    completedExercises = new Set(logs.map(l => l.task_id));
+    renderExercises();
+  } catch (_) {
+    // サーバーが落ちている場合はUI状態を維持
+  }
+}
+
+function renderExercises() {
+  const total = EXERCISES.length;
+  const done = completedExercises.size;
+  document.getElementById("rehab-label").textContent = `Today's Tasks (${done}/${total} done)`;
+  document.getElementById("rehab-fill").style.width = `${(done/total)*100}%`;
+  document.getElementById("exercise-list").innerHTML = EXERCISES.map(ex => {
+    const d = completedExercises.has(ex.id);
+    return `
+      <div class="exercise-card${d?' done':''}">
+        <div class="ex-icon">${ex.icon}</div>
+        <div class="ex-info">
+          <div class="ex-name${d?' done':''}">${ex.name}</div>
+          <div class="ex-desc">${ex.desc}</div>
+          <div class="ex-tags">
+            <span class="ex-tag">⏱ ${ex.duration}</span>
+            <span class="ex-tag">📊 ${ex.diff}</span>
+          </div>
+        </div>
+        <button class="check-btn${d?' done':''}" onclick="toggleExercise(${ex.id})">${d?'✓':'○'}</button>
+      </div>
+    `;
+  }).join("");
+}
+
+async function toggleExercise(id) {
+  if (completedExercises.has(id)) {
+    completedExercises.delete(id);
+    renderExercises();
+    return;
+  }
+
+  const ex = EXERCISES.find(e => e.id === id);
+  if (!ex || !currentUser) return;
+
+  // 二重送信防止のため先にUIを更新してボタンを無効化
+  completedExercises.add(id);
+  renderExercises();
+  const btn = document.querySelector(`.check-btn[onclick="toggleExercise(${id})"]`);
+  if (btn) btn.disabled = true;
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/users/${currentUser.id}/tasks`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {})
+      },
+      body: JSON.stringify({ task_id: ex.id, task_name: ex.name })
+    });
+    if (!resp.ok) throw new Error("API error");
+  } catch (_) {
+    completedExercises.delete(id);
+    renderExercises();
+    showToast("記録に失敗しました");
+  }
+}
+
+function toggleStaffAI() {
+  staffAIOpen = !staffAIOpen;
+  const btn = document.getElementById("ai-toggle-btn");
+  const panel = document.getElementById("staff-ai-panel");
+  const list = document.getElementById("patient-list-area");
+  if (staffAIOpen) {
+    btn.textContent = "✕ AI閉じる";
+    btn.style.background = "var(--accent)"; btn.style.color = "#0a1628"; btn.style.borderColor = "var(--accent)";
+    panel.style.display = "flex";
+    list.style.display = "none";
+  } else {
+    btn.textContent = "🤖 Ask AI";
+    btn.style.background = "var(--bg-light)"; btn.style.color = "var(--text)"; btn.style.borderColor = "var(--border)";
+    panel.style.display = "none";
+    list.style.display = "flex";
+  }
+}
+
+function initStaffChat() {
+  const container = document.getElementById("staff-chat-messages");
+  staffChatHistory = [];
+  container.innerHTML = "";
+  appendMsg(container, "assistant", "Hello! I can help with user schedules, task management, and productivity insights.");
+}
+
+async function sendStaffChat() {
+  const input = document.getElementById("staff-chat-input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  const container = document.getElementById("staff-chat-messages");
+  appendMsg(container, "user", text);
+  staffChatHistory.push({ role:"user", content:text });
+  const typingId = appendTyping(container);
+  await callClaude(
+    "You are an AI assistant helping staff with user management, task planning, and productivity optimization. Respond concisely and accurately.",
+    staffChatHistory.slice(-10),
+    container,
+    typingId,
+    (reply) => { staffChatHistory.push({ role:"assistant", content:reply }); }
+  );
+}
+
+function initPatientChat() {
+  const container = document.getElementById("patient-chat-messages");
+  patientChatHistory = [];
+  container.innerHTML = "";
+  appendMsg(container, "assistant", `Hi ${currentUser.display_name}! How are you doing today? Feel free to ask me anything 😊`);
+  const inputEl = document.getElementById("patient-chat-input");
+  inputEl.oninput = () => {
+    document.getElementById("patient-send-btn").className = inputEl.value.trim() ? "send-btn active" : "send-btn inactive";
+  };
+}
+
+async function sendPatientChat() {
+  const input = document.getElementById("patient-chat-input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  document.getElementById("patient-send-btn").className = "send-btn inactive";
+  const container = document.getElementById("patient-chat-messages");
+  appendMsg(container, "user", text);
+  patientChatHistory.push({ role:"user", content:text });
+  const typingId = appendTyping(container);
+  await callClaude(
+    `You are a supportive AI assistant for ${currentUser.display_name}. Help them stay on track with their tasks, offer encouragement, and suggest productivity strategies. Keep responses warm, concise, and motivating. Use occasional emojis.`,
+    patientChatHistory.slice(-10),
+    container,
+    typingId,
+    (reply) => { patientChatHistory.push({ role:"assistant", content:reply }); },
+    currentUser.id
+  );
+}
+
+function appendMsg(container, role, text) {
+  const wrap = document.createElement("div");
+  wrap.className = "msg-wrap " + role;
+  if (role === "assistant") {
+    wrap.innerHTML = `<div class="msg-avatar">🤖</div><div class="msg-bubble assistant">${escHtml(text)}</div>`;
+  } else {
+    wrap.innerHTML = `<div class="msg-bubble user">${escHtml(text)}</div>`;
+  }
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+}
+
+function appendTyping(container) {
+  const id = "typing-" + Date.now();
+  const wrap = document.createElement("div");
+  wrap.className = "msg-wrap assistant";
+  wrap.id = id;
+  wrap.innerHTML = `<div class="msg-avatar">🤖</div><div class="msg-bubble assistant"><span class="typing">入力中...</span><span class="cursor">▋</span></div>`;
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+
+function removeTyping(container, id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function escHtml(text) {
+  return text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+}
+
+function updatePatientDemoBtn() {
+  const btn = document.getElementById("patient-demo-btn");
+  if (!btn) return;
+  const deviceUserId = localStorage.getItem("deviceUserId");
+  if (deviceUserId) {
+    btn.innerHTML = '<span style="font-size:22px">📱</span> ● 設定済みUserとして入る';
+  } else {
+    btn.innerHTML = '<span style="font-size:22px">🙋</span> Enter as User (Demo)';
+  }
+}
+
+function assignDevicePatient() {
+  if (!currentUser) return;
+  localStorage.setItem("deviceUserId", String(currentUser.id));
+  const btn = document.getElementById("assign-device-btn");
+  btn.textContent = "設定済み ✓";
+  btn.style.background = "var(--accent)";
+  btn.style.color = "#0a1628";
+  btn.style.borderColor = "var(--accent)";
+  updatePatientDemoBtn();
+  showToast("設定しました ✓");
+}
+
+function unassignDevice() {
+  if (!confirm("このデバイスのUser割り当てを解除しますか？")) return;
+  localStorage.removeItem("deviceUserId");
+  document.getElementById("device-assignment-bar").style.display = "none";
+  updatePatientDemoBtn();
+  showHome();
+}
+
+function showToast(msg) {
+  let toast = document.getElementById("toast-msg");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toast-msg";
+    toast.style.cssText = "position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0a1628;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none";
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = "1";
+  setTimeout(() => { toast.style.opacity = "0"; }, 2000);
+}
+
+document.addEventListener("DOMContentLoaded", async function() {
+  updatePatientDemoBtn();
+  const deviceUserId = localStorage.getItem("deviceUserId");
+  if (deviceUserId) {
+    await loadPatients();
+    if (users.find(p => String(p.id) === deviceUserId)) {
+      showPatient(deviceUserId, false);
+    }
+  }
+});
+
+async function _downloadCSV(url, filename) {
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('サーバーエラー: ' + resp.status);
+    const blob = await resp.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) {
+    alert('CSVのダウンロードに失敗しました: ' + e.message);
+  }
+}
+
+function exportAllCSV() {
+  const today = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  _downloadCSV(`${API_BASE}/api/export/records`, `records_${today}.csv`);
+}
+
+function exportPatientCSV() {
+  if (!currentUser) return;
+  const today = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  _downloadCSV(
+    `${API_BASE}/api/users/${currentUser.id}/records/export`,
+    `records_${currentUser.id}_${today}.csv`
+  );
+}
+
+async function loadDailyRecords() {
+  if (!currentUser) return;
+  const listEl = document.getElementById("vitals-records-list");
+  listEl.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">読み込み中...</div>';
+  try {
+    const resp = await fetch(`${API_BASE}/api/users/${currentUser.id}/records`);
+    if (!resp.ok) throw new Error();
+    const records = await resp.json();
+    renderDailyRecords(records.slice(0, 5));
+  } catch {
+    listEl.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">記録の取得に失敗しました</div>';
+  }
+}
+
+function renderDailyRecords(records) {
+  const listEl = document.getElementById("vitals-records-list");
+  if (!records.length) {
+    listEl.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">記録がありません</div>';
+    return;
+  }
+  listEl.innerHTML = records.map(r => {
+    const dt = r.recorded_at.replace('T', ' ').slice(0, 16);
+    const parts = [];
+    if (r.temperature != null) parts.push(`🌡️ ${r.temperature}°C`);
+    if (r.bp_systolic != null && r.bp_diastolic != null) parts.push(`💓 ${r.bp_systolic}/${r.bp_diastolic}`);
+    if (r.pulse != null) parts.push(`❤️ ${r.pulse}bpm`);
+    return `
+      <div class="vital-card" style="flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:8px;">
+        <div style="color:var(--text-muted);font-size:11px;">${escHtml(dt)}</div>
+        ${parts.length ? `<div style="font-size:14px;font-weight:600;">${parts.map(escHtml).join('　')}</div>` : ''}
+        ${r.memo ? `<div style="color:var(--text-muted);font-size:13px;">📝 ${escHtml(r.memo)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+async function submitVitals() {
+  if (!currentUser) return;
+  const value_a = parseFloat(document.getElementById("vital-a").value) || null;
+  const value_b = parseInt(document.getElementById("vital-b").value, 10) || null;
+  const value_c = parseInt(document.getElementById("vital-c").value, 10) || null;
+  const value_d = parseInt(document.getElementById("vital-d").value, 10) || null;
+  const memo = document.getElementById("vital-memo").value.trim() || null;
+
+  if (!temperature && !bp_systolic && !bp_diastolic && !pulse && !memo) {
+    showToast("少なくとも1つの項目を入力してください");
+    return;
+  }
+
+  const body = {};
+  if (temperature != null) body.temperature = temperature;
+  if (bp_systolic != null) body.bp_systolic = bp_systolic;
+  if (bp_diastolic != null) body.bp_diastolic = bp_diastolic;
+  if (pulse != null) body.pulse = pulse;
+  if (memo) body.memo = memo;
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/users/${currentUser.id}/records`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!resp.ok) throw new Error();
+    document.getElementById("vital-a").value = "";
+    document.getElementById("vital-b").value = "";
+    document.getElementById("vital-c").value = "";
+    document.getElementById("vital-d").value = "";
+    document.getElementById("vital-memo").value = "";
+    showToast("記録しました ✓");
+    await loadDailyRecords();
+  } catch {
+    showToast("記録の保存に失敗しました");
+  }
+}
+
+async function callClaude(system, history, container, typingId, onComplete, userId) {
+  let typingRemoved = false;
+  let bubbleEl = null;
+  let fullText = "";
+
+  const headers = { "Content-Type": "application/json" };
+  const token = getToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const body = { system, messages: history };
+  if (userId) body.userId = userId;
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE}/api/chat`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    });
+  } catch {
+    removeTyping(container, typingId);
+    appendMsg(container, "assistant", "通信エラーが発生しました。サーバーに接続できません。");
+    onComplete && onComplete("通信エラーが発生しました。");
+    return;
+  }
+
+  if (!response.ok) {
+    removeTyping(container, typingId);
+    let errMsg = "エラーが発生しました。";
+    try { const e = await response.json(); if (e.error) errMsg = e.error; } catch {}
+    appendMsg(container, "assistant", errMsg);
+    onComplete && onComplete(errMsg);
+    return;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split("\n\n");
+      buffer = parts.pop();
+
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith("data: ")) continue;
+        let data;
+        try { data = JSON.parse(line.slice(6)); } catch { continue; }
+
+        if (data.delta !== undefined) {
+          if (!typingRemoved) {
+            removeTyping(container, typingId);
+            typingRemoved = true;
+            const wrap = document.createElement("div");
+            wrap.className = "msg-wrap assistant";
+            wrap.innerHTML = `<div class="msg-avatar">🤖</div><div class="msg-bubble assistant"></div>`;
+            container.appendChild(wrap);
+            bubbleEl = wrap.querySelector(".msg-bubble");
+          }
+          fullText += data.delta;
+          bubbleEl.innerHTML = escHtml(fullText);
+          container.scrollTop = container.scrollHeight;
+        } else if (data.done) {
+          onComplete && onComplete(fullText);
+        } else if (data.error) {
+          if (!typingRemoved) { removeTyping(container, typingId); typingRemoved = true; }
+          appendMsg(container, "assistant", data.error);
+          onComplete && onComplete(data.error);
+        }
+      }
+    }
+  } catch {
+    if (!typingRemoved) removeTyping(container, typingId);
+    appendMsg(container, "assistant", "通信エラーが発生しました。");
+    onComplete && onComplete("通信エラーが発生しました。");
+  }
+}
+</script>
+</body>
+</html>
